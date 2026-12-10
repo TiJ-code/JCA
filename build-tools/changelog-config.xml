@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config version="1">
+    <options>
+        <option name="path.dir.patches" value="changelogs/patches"/>
+        <option name="path.dir.patches.cumulated" value="changelogs/cumulated"/>
+        <option name="path.dir.archive" value="changelogs/archive"/>
+        <option name="path.changelog" value="changelogs/CHANGELOG.md"/>
+    </options>
+    <archive hierarchy="phase,major,minor,patch" append-numeric-version-directory="false"/>
+    <categories>
+        <category name="add">added</category>
+        <category name="fix">fixed</category>
+        <category name="ref">refactored</category>
+        <category name="rem">removed</category>
+        <category name="upd">updated</category>
+        <category name="chg">changed</category>
+    </categories>
+    <components>
+        <component id="application" name="Application Layer"/>
+        <component id="client-api" name="Client API"/>
+        <component id="client-swing" name="Desktop Client (Java Swing)"/>
+        <component id="core" name="Core API"/>
+        <component id="infrastructure" name="Infrastructure Library"/>
+        <component id="network" name="Networking Library"/>
+        <component id="server" name="Server"/>
+        <component id="internal" name="Internal / Workflow"/>
+    </components>
+    <topics>
+        <topic name="User">
+            <component-ref ref="client-swing"/>
+            <component-ref ref="server"/>
+        </topic>
+        <topic name="Technical">
+            <component-ref ref="client-api"/>
+            <component-ref ref="client-swing"/>
+            <component-ref ref="server"/>
+            <component-ref ref="core"/>
+            <component-ref ref="application"/>
+            <component-ref ref="infrastructure"/>
+            <component-ref ref="network"/>
+        </topic>
+        <topic name="Internal">
+            <component-ref ref="internal"/>
+        </topic>
+    </topics>
+    <breaking.changess>
+        <entry>major</entry>
+        <entry>minor</entry>
+        <entry>patch</entry>
+    </breaking.changess>
+</config>

@@ -1,0 +1,52 @@
+name: Fetch build tools
+description: Download the ChangelogTool and VersioningTool versions pinned in build-tools/*.version.
+
+inputs:
+  token:
+    description: Token used to call the GitHub API
+    required: false
+    default: ${{ github.token }}
+
+runs:
+  using: composite
+
+  steps:
+    - name: Download tools
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+
+        repo="TiJ-code/ChangelogTool"
+        destination="build-tools"
+        mkdir -p "$destination"
+
+        download() {
+          local pin_file="$1" asset="$2" tag expected actual
+
+          tag=$(tr -d '[:space:]' < "$pin_file")
+
+          if [[ ! "$tag" =~ ^(changelog|versioning)-tool/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid tool pin in $pin_file: $tag"
+            exit 1
+          fi
+
+          gh release download "$tag" --repo "$repo" \
+            --pattern "$asset" --dir "$destination" --clobber
+
+          expected=$(gh api "repos/$repo/releases/tags/$tag" \
+            --jq ".assets[] | select(.name == \"$asset\") | .digest")
+          expected=${expected#sha256:}
+          actual=$(sha256sum "$destination/$asset" | cut -d' ' -f1)
+
+          if [[ -z "$expected" || "$expected" != "$actual" ]]; then
+            echo "Digest mismatch for $asset from $tag: expected '$expected', got '$actual'"
+            exit 1
+          fi
+
+          chmod +x "$destination/$asset"
+        }
+
+        download build-tools/changelog-tool.version ChangelogTool
+        download build-tools/versioning-tool.version VersioningTool
