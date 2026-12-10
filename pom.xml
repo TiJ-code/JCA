@@ -16,6 +16,7 @@
         <module>network</module>
         <module>clients</module>
         <module>logging</module>
+        <module>config</module>
     </modules>
 
     <properties>

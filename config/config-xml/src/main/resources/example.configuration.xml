@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration id="jca-server" version="1" environment="production">
+    <application>
+        <name>JCA Server</name>
+        <node-id>server-01</node-id>
+        <data-directory>/var/lib/jca</data-directory>
+    </application>
+
+    <logging>
+        <enabled>true</enabled>
+        <level>INFO</level>
+
+        <options>
+            <option key="log.include.stacktrace">true</option>
+        </options>
+
+        <output type="console"/>
+    </logging>
+
+    <databases>
+        <database id="users" provider="h2">
+            <implementation class="tij.jca.infrastructure.storage.h2.H2StorageEngine"/>
+
+            <connection>
+                <url>jdbc:h2:file:/var/lib/jca/users</url>
+                <username>sa</username>
+                <password env="JCA_USERS_DB_PASSWORD"/>
+
+                <pool>
+                    <size>10</size>
+                    <connection-timeout>30000</connection-timeout>
+                </pool>
+            </connection>
+
+            <migration enabled="true">
+                <location>classpath:/db/migrations/users</location>
+            </migration>
+
+            <options>
+                <option key="db.transactions">true</option>
+            </options>
+        </database>
+
+        <database id="messages" provider="h2">
+            <implementation class="tij.jca.infrastructure.storage.h2.H2StorageEngine"/>
+
+            <connection>
+                <url>jdbc:h2:file:/var/lib/jca/messages</url>
+                <username>sa</username>
+                <password env="JCA_MESSAGES_DB_PASSWORD"/>
+
+                <pool>
+                    <size>10</size>
+                    <connection-timeout>30000</connection-timeout>
+                </pool>
+            </connection>
+
+            <migration enabled="true">
+                <location>classpath:/db/migrations/messages</location>
+            </migration>
+
+            <options>
+                <option key="db.transactions">true</option>
+            </options>
+        </database>
+
+        <database id="attachments" provider="filesystem">
+            <implementation class="com.example.FileStorageProvider"/>
+
+            <options>
+                <option key="storage.path">/var/lib/jca/attachments</option>
+                <option key="storage.max.file.size">52428800</option>
+            </options>
+        </database>
+    </databases>
+
+    <storage>
+        <bindings>
+            <binding name="users" required="true">
+                <database ref="users"/>
+            </binding>
+
+            <binding name="roles" required="true">
+                <database ref="users"/>
+            </binding>
+
+            <binding name="messages" required="true">
+                <database ref="messages"/>
+            </binding>
+
+            <binding name="channels" required="true">
+                <database ref="messages"/>
+            </binding>
+
+            <binding name="servers" required="true">
+                <database ref="messages"/>
+            </binding>
+
+            <binding name="attachments" required="false">
+                <database ref="attachments"/>
+            </binding>
+        </bindings>
+    </storage>
+
+    <network>
+        <bind-address>0.0.0.0</bind-address>
+        <port>8443</port>
+
+        <tls enabled="true">
+            <certificate>/etc/jca/server.crt</certificate>
+            <private-key>/etc/jca/server.key</private-key>
+        </tls>
+    </network>
+
+</configuration>
