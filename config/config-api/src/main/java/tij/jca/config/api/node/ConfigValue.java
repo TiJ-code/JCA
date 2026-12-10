@@ -148,7 +148,14 @@ public final class ConfigValue implements IConfigNode {
         if (type != ConfigValueType.INTEGER) {
             throw invalidConversion(int.class);
         }
-        return (int) value;
+        try {
+            return Math.toIntExact((long) value);
+        } catch (ArithmeticException exception) {
+            throw new ConfigValueException(
+                    "Configuration integer value is outside the range of an int.",
+                    exception
+            );
+        }
     }
 
     /**
