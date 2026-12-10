@@ -1,0 +1,69 @@
+name: Build changelog
+description: Build, render, and archive the changelog for the current checkout.
+
+outputs:
+  source_sha:
+    description: Commit SHA used to build the changelog.
+    value: ${{ steps.version.outputs.source_sha }}
+  numeric_version:
+    description: Numeric version used to build the changelog.
+    value: ${{ steps.version.outputs.numeric_version }}
+  phase:
+    description: Version phase used to build the changelog.
+    value: ${{ steps.version.outputs.phase }}
+  changelog_path:
+    description: Path to the generated changelog.
+    value: ${{ steps.paths.outputs.changelog_path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Fetch build tools
+      uses: ./.github/actions/fetch-tools
+
+    - name: Read version
+      id: version
+      shell: bash
+      env:
+        VERSIONING: build-tools/VersioningTool
+        VERSIONING_CONFIG: build-tools/versioning-config.xml
+      run: |
+        set -euo pipefail
+        major=$("$VERSIONING" "$VERSIONING_CONFIG" --string major)
+        minor=$("$VERSIONING" "$VERSIONING_CONFIG" --string minor)
+        patch=$("$VERSIONING" "$VERSIONING_CONFIG" --string patch)
+        phase=$("$VERSIONING" "$VERSIONING_CONFIG" --string phase)
+        echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        echo "numeric_version=$major.$minor.$patch" >> "$GITHUB_OUTPUT"
+        echo "phase=$phase" >> "$GITHUB_OUTPUT"
+
+    - name: Resolve changelog path
+      id: paths
+      shell: bash
+      env:
+        CHANGELOG: build-tools/ChangelogTool
+        CHANGELOG_CONFIG: build-tools/changelog-config.xml
+      run: |
+        set -euo pipefail
+        echo "changelog_path=$("$CHANGELOG" --path changelog "$CHANGELOG_CONFIG")" >> "$GITHUB_OUTPUT"
+
+    - name: Build changelog
+      shell: bash
+      env:
+        CHANGELOG: build-tools/ChangelogTool
+        CHANGELOG_CONFIG: build-tools/changelog-config.xml
+        NUMERIC_VERSION: ${{ steps.version.outputs.numeric_version }}
+        PHASE: ${{ steps.version.outputs.phase }}
+      run: |
+        set -euo pipefail
+        "$CHANGELOG" --cumulate "$CHANGELOG_CONFIG"
+        "$CHANGELOG" --markdown "$CHANGELOG_CONFIG" \
+          --numeric-version="$NUMERIC_VERSION" --phase="$PHASE"
+        "$CHANGELOG" --archive "$CHANGELOG_CONFIG" \
+          --numeric-version="$NUMERIC_VERSION" --phase="$PHASE"
+
+        changelog_path=$("$CHANGELOG" --path changelog "$CHANGELOG_CONFIG")
+        if [[ ! -s "$changelog_path" ]]; then
+          echo "ChangelogTool did not produce a non-empty $changelog_path."
+          exit 1
+        fi

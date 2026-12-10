@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      name: ${{ steps.release.outputs.name }}
+      changelog_path: ${{ steps.changelog.outputs.changelog_path }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Setup Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Build changelog
+        id: changelog
+        uses: ./.github/actions/build-changelog
+
+      - name: Refuse to release a non-snapshot version
+        env:
+          VERSIONING: build-tools/VersioningTool
+          VERSIONING_CONFIG: build-tools/versioning-config.xml
+        run: |
+          set -euo pipefail
+          if [[ "$("$VERSIONING" "$VERSIONING_CONFIG" --string snapshot)" != "SNAPSHOT" ]]; then
+            echo "The version on ${GITHUB_REF_NAME} is already released; bump it before releasing again."
+            exit 1
+          fi
+
+      - name: Prepare and push release
+        id: release
+        env:
+          SOURCE_BRANCH: ${{ github.ref_name }}
+          VERSIONING: build-tools/VersioningTool
+          VERSIONING_CONFIG: build-tools/versioning-config.xml
+          CHANGELOG_PATH: ${{ steps.changelog.outputs.changelog_path }}
+        run: |
+          set -euo pipefail
+
+          "$VERSIONING" "$VERSIONING_CONFIG" --release
+          VERSION=$("$VERSIONING" "$VERSIONING_CONFIG" --format file)
+          NAME=$("$VERSIONING" "$VERSIONING_CONFIG" --format display)
+          SEMVER=$("$VERSIONING" "$VERSIONING_CONFIG" --string major).$("$VERSIONING" "$VERSIONING_CONFIG" --string minor).$("$VERSIONING" "$VERSIONING_CONFIG" --string patch)
+          TAG="releases/v${SEMVER}"
+
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            echo "Release tag already exists: $TAG"
+            exit 1
+          fi
+
+          if [[ ! -s "$CHANGELOG_PATH" ]]; then
+            echo "The changelog builder did not produce a non-empty $CHANGELOG_PATH."
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+          git add -A -- changelogs pom.xml '**/pom.xml'
+          if git diff --cached --quiet; then
+            echo "No release changes to commit; refusing to create an empty release."
+            exit 1
+          fi
+
+          git commit -m "[ACTION] Release $NAME"
+          git tag "$TAG"
+          git push --atomic origin "HEAD:refs/heads/$SOURCE_BRANCH" "refs/tags/$TAG"
+
+  publish:
+    needs: version
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.version.outputs.tag }}
+          body_path: ${{ needs.version.outputs.changelog_path }}
+          name: Release ${{ needs.version.outputs.name }}
+          make_latest: true
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

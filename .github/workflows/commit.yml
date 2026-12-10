@@ -1,0 +1,56 @@
+name: Prepare next version
+
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: Which numeric part to advance on the selected branch?
+        required: true
+        type: choice
+        default: minor
+        options:
+          - patch
+          - minor
+          - major
+
+permissions:
+  contents: write
+
+concurrency:
+  group: version-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Setup Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Fetch build tools
+        uses: ./.github/actions/fetch-tools
+
+      - name: Bump version
+        env:
+          TYPE: ${{ inputs.type }}
+          VERSIONING: build-tools/VersioningTool
+          VERSIONING_CONFIG: build-tools/versioning-config.xml
+        run: |
+          set -euo pipefail
+          "$VERSIONING" "$VERSIONING_CONFIG" --bump "$TYPE"
+
+          if git diff --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+
+          git commit -am "[ACTION] Prepare next development version"
+          git push origin "HEAD:refs/heads/${{ github.ref_name }}"
