@@ -6,9 +6,23 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
 
+/**
+ * Stores the available configuration migrations for a configuration format.
+ *
+ * @author TiJ
+ * @since 0.1.0
+ */
 public final class ConfigurationMigrationRegistry {
     private final Map<Integer, IConfigurationMigration> migrations = new TreeMap<>();
 
+    /**
+     * Registers a configuration migration.
+     *
+     * @param migration migration to register
+     * @throws IllegalArgumentException if a migration for the source version
+     *                                  already exists or the target version is
+     *                                  not greater than the source version
+     */
     public void register(IConfigurationMigration migration) {
         Objects.requireNonNull(migration, "migration");
 
@@ -29,6 +43,13 @@ public final class ConfigurationMigrationRegistry {
         }
     }
 
+    /**
+     * Finds the migration for the given source version.
+     *
+     * @param sourceVersion source configuration version
+     * @return matching configuration migration
+     * @throws ConfigurationMigrationException if no migration exists for the source version
+     */
     public IConfigurationMigration find(int sourceVersion) throws ConfigurationMigrationException {
         IConfigurationMigration migration = migrations.get(sourceVersion);
 
@@ -41,6 +62,11 @@ public final class ConfigurationMigrationRegistry {
         return migration;
     }
 
+    /**
+     * Returns all registered configuration migrations.
+     *
+     * @return registered configuration migrations indexed by source version
+     */
     public Map<Integer, IConfigurationMigration> migrations() {
         return Map.copyOf(migrations);
     }

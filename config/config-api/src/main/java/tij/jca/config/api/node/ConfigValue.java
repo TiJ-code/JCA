@@ -1,20 +1,36 @@
-package tij.jca.config.api.value;
+package tij.jca.config.api.node;
 
 import tij.jca.config.api.exceptions.ConfigValueException;
-import tij.jca.config.api.node.ConfigNodeType;
-import tij.jca.config.api.node.IConfigNode;
 
 import java.util.Objects;
 
-public final class ConfigValue implements IConfigNode, IConfigValue {
+/**
+ * Represents a scalar value in a configuration.
+ *
+ * @author TiJ
+ * @since 0.1.0
+ */
+public final class ConfigValue implements IConfigNode {
     private final ConfigValueType type;
     private final Object value;
 
+    /**
+     * Creates a configuration value.
+     *
+     * @param type value type
+     * @param value value
+     */
     private ConfigValue(ConfigValueType type, Object value) {
         this.type = Objects.requireNonNull(type, "type");
         this.value = value;
     }
 
+    /**
+     * Creates a string configuration value.
+     *
+     * @param value string value
+     * @return configuration value
+     */
     public static ConfigValue of(String value) {
         return new ConfigValue(
                 ConfigValueType.STRING,
@@ -22,6 +38,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         );
     }
 
+    /**
+     * Creates a boolean configuration value.
+     *
+     * @param value boolean value
+     * @return configuration value
+     */
     public static ConfigValue of(boolean value) {
         return new ConfigValue(
                 ConfigValueType.BOOLEAN,
@@ -29,6 +51,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         );
     }
 
+    /**
+     * Creates a long integer configuration value.
+     *
+     * @param value long integer value
+     * @return configuration value
+     */
     public static ConfigValue of(long value) {
         return new ConfigValue(
                 ConfigValueType.INTEGER,
@@ -36,10 +64,22 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         );
     }
 
+    /**
+     * Creates an integer configuration value.
+     *
+     * @param value integer value
+     * @return configuration value
+     */
     public static ConfigValue of(int value) {
         return of((long) value);
     }
 
+    /**
+     * Creates a decimal configuration value.
+     *
+     * @param value decimal value
+     * @return configuration value
+     */
     public static ConfigValue of(double value) {
         return new ConfigValue(
                 ConfigValueType.DECIMAL,
@@ -47,6 +87,11 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         );
     }
 
+    /**
+     * Creates a null configuration value.
+     *
+     * @return configuration value
+     */
     public static ConfigValue nullValue() {
         return new ConfigValue(
                 ConfigValueType.NULL,
@@ -54,7 +99,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         );
     }
 
-    @Override
+    /**
+     * Returns this value as a string.
+     *
+     * @return string value
+     * @throws ConfigValueException if this value is not a string
+     */
     public String stringValue() {
         if (type != ConfigValueType.STRING) {
             throw invalidConversion(String.class);
@@ -62,7 +112,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         return (String) value;
     }
 
-    @Override
+    /**
+     * Returns this value as a boolean.
+     *
+     * @return boolean value
+     * @throws ConfigValueException if this value is not a boolean
+     */
     public boolean booleanValue() {
         if (type != ConfigValueType.BOOLEAN) {
             throw invalidConversion(boolean.class);
@@ -70,7 +125,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         return (boolean) value;
     }
 
-    @Override
+    /**
+     * Returns this value as a long.
+     *
+     * @return long value
+     * @throws ConfigValueException if this value is not a long
+     */
     public long longValue() {
         if (type != ConfigValueType.INTEGER) {
             throw invalidConversion(long.class);
@@ -78,7 +138,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         return (long) value;
     }
 
-    @Override
+    /**
+     * Returns this value as an int.
+     *
+     * @return int value
+     * @throws ConfigValueException if this value is not an int
+     */
     public int intValue() {
         if (type != ConfigValueType.INTEGER) {
             throw invalidConversion(int.class);
@@ -86,7 +151,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         return (int) value;
     }
 
-    @Override
+    /**
+     * Returns this value as a double.
+     *
+     * @return double value
+     * @throws ConfigValueException if this value is not a double
+     */
     public double doubleValue() {
         return switch (type) {
             case INTEGER -> ((long) value);
@@ -95,14 +165,28 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         };
     }
 
+    /**
+     * Checks whether this value represents a null value.
+     *
+     * @return {@code true} if this value is null
+     */
     public boolean isNull() {
         return type == ConfigValueType.NULL;
     }
 
+    /**
+     * Returns the raw value
+     * @return raw value
+     */
     public Object rawValue() {
         return value;
     }
 
+    /**
+     * Returns the type of this value
+     *
+     * @return configuration value type
+     */
     public ConfigValueType valueType() {
         return type;
     }
@@ -117,6 +201,12 @@ public final class ConfigValue implements IConfigNode, IConfigValue {
         return String.valueOf(value);
     }
 
+    /**
+     * Creates an exception for an invalid value conversion.
+     *
+     * @param targetType requested target type
+     * @return configuration value exception
+     */
     private ConfigValueException invalidConversion(Class<?> targetType) {
         return new ConfigValueException(
                 "Cannot convert configuration value of type " + type + " to " + targetType.getName()
