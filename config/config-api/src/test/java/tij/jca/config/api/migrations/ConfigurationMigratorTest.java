@@ -1,7 +1,6 @@
 package tij.jca.config.api.migration;
 
 import org.junit.jupiter.api.Test;
-import tij.jca.config.api.IConfiguration;
 import tij.jca.config.api.IConfigurationFormat;
 import tij.jca.config.api.IConfigurationLoader;
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;

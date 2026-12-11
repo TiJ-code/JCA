@@ -1,8 +1,13 @@
 package tij.jca.config.api.migration;
 
+import tij.jca.config.api.Configuration;
 import tij.jca.config.api.IConfigurationFormat;
+import tij.jca.config.api.exceptions.ConfigurationException;
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;
 
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 /**
@@ -67,5 +72,26 @@ public final class ConfigurationMigrator {
         }
 
         return migrated;
+    }
+
+    /**
+     * Migrates and loads a configuration into the typed configuration model.
+     *
+     * @param configuration source configuration text
+     * @return loaded configuration
+     * @throws ConfigurationMigrationException if migration fails
+     * @throws ConfigurationException if the migrated configuration cannot be loaded
+     */
+    public Configuration load(String configuration)
+            throws ConfigurationMigrationException, ConfigurationException {
+        String migrated = migrate(configuration);
+
+        try {
+            return format.loader().load(
+                    new ByteArrayInputStream(migrated.getBytes(StandardCharsets.UTF_8))
+            );
+        } catch (IOException e) {
+            throw new ConfigurationException("Failed to load migrated configuration.", e);
+        }
     }
 }

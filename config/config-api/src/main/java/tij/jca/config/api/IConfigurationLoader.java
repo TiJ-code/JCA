@@ -20,5 +20,5 @@ public interface IConfigurationLoader {
      * @throws IOException if the configuration cannot be read
      * @throws ConfigurationException if the configuration is invalid
      */
-    IConfiguration load(InputStream input) throws IOException, ConfigurationException;
+    Configuration load(InputStream input) throws IOException, ConfigurationException;
 }
