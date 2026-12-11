@@ -9,12 +9,6 @@ import java.io.InputStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests the configuration migrator.
- *
- * @author TiJ
- * @since 0.1.0
- */
 class ConfigurationMigratorTest {
 
     @Test

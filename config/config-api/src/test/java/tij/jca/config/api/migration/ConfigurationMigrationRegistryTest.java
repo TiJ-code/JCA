@@ -7,12 +7,6 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/**
- * Tests the configuration migration registry.
- *
- * @author TiJ
- * @since 0.1.0
- */
 class ConfigurationMigrationRegistryTest {
 
     @Test
