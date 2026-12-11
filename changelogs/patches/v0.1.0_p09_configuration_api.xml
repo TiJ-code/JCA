@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<patch version="1">
+    <topic name="Technical">
+        <component ref="infrastructure">
+            <category name="add">
+                <entry>typed configuration API for application, logging, database, storage, network, and TLS settings</entry>
+                <entry>XML configuration loading with schema validation and dedicated parsers for configuration sections and database details</entry>
+                <entry>XML configuration format and version support with discovery and execution of XSLT migrations</entry>
+                <entry>Javadocs for the configuration API and XML loading, validation, and migration methods</entry>
+            </category>
+        </component>
+    </topic>
+</patch>

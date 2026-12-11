@@ -1,4 +1,4 @@
-package tij.jca.config.xml.migration;
+package tij.jca.config.xml;
 
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;
 import tij.jca.config.api.migration.ConfigurationMigrationRegistry;
@@ -15,13 +15,35 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+/**
+ * Discovers versioned XML migration stylesheets on the class path.
+ *
+ * @author TiJ
+ * @since 0.1.0
+ */
 final class XmlMigrationDiscovery {
+    /**
+     * Class-path directory containing the XML migration stylesheets.
+     */
     private static final String MIGRATIONS_DIRECTORY = "tij.jca.config.xml/migration";
+    /**
+     * Filename pattern for versioned migration stylesheets, such as {@code v1_to_v2.xsl}.
+     */
     private static final Pattern MIGRATION_FILENAME = Pattern.compile("v([1-9][0-9]*)_to_v([1-9][0-9]*)\\.xsl");
 
+    /**
+     * Prevents instantiation of this utility class.
+     */
     private XmlMigrationDiscovery() {
     }
 
+    /**
+     * Discovers migration resources visible to a class loader and registers them.
+     *
+     * @param classLoader class loader used to find migration resources
+     * @param registry registry to receive discovered migrations
+     * @throws ConfigurationMigrationException if discovery or registration fails
+     */
     static void registerMigrations(ClassLoader classLoader, ConfigurationMigrationRegistry registry)
            throws ConfigurationMigrationException {
         try {
@@ -37,6 +59,15 @@ final class XmlMigrationDiscovery {
         }
     }
 
+    /**
+     * Searches a class-path resource for migration stylesheets and registers them.
+     *
+     * @param resource resource representing the migrations directory
+     * @param classLoader class loader used to resolve stylesheet resources
+     * @param registry registry to receive discovered migrations
+     * @throws IOException if a resource cannot be read or resolved
+     * @throws ConfigurationMigrationException if a discovered migration is invalid
+     */
     private static void registerFrom(
             URL resource,
             ClassLoader classLoader,
@@ -80,6 +111,14 @@ final class XmlMigrationDiscovery {
         }
     }
 
+    /**
+     * Checks a resource filename and registers it if it names a migration stylesheet.
+     *
+     * @param filename resource filename to inspect
+     * @param stylesheet stylesheet resource URL
+     * @param registry registry to receive the migration
+     * @throws ConfigurationMigrationException if the matching migration is invalid
+     */
     private static void registerIfMigration(String filename, URL stylesheet, ConfigurationMigrationRegistry registry)
             throws ConfigurationMigrationException {
         Matcher matcher = MIGRATION_FILENAME.matcher(filename);

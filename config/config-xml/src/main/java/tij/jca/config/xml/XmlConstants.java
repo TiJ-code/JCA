@@ -55,6 +55,9 @@ final class XmlConstants {
     public static final String ATTRIBUTE_REQUIRED = "required";
     public static final String ATTRIBUTE_REF = "ref";
 
+    /**
+     * Prevent instantiation of this utility class.
+     */
     private XmlConstants() {
     }
 }

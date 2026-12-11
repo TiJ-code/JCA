@@ -1,16 +1,21 @@
-package tij.jca.config.xml.migration;
+package tij.jca.config.xml;
 
 import org.w3c.dom.Element;
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;
 import tij.jca.config.api.migration.ConfigurationVersionReader;
-import tij.jca.config.xml.XmlConstants;
-import tij.jca.config.xml.XmlDocuments;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 public final class XmlConfigurationVersionReader implements ConfigurationVersionReader {
+    /**
+     * Reads the positive version attribute from XML configuration text.
+     *
+     * @param configuration serialized XML configuration
+     * @return configuration version
+     * @throws ConfigurationMigrationException if the XML or its version is invalid
+     */
     @Override
     public int readVersion(String configuration) throws ConfigurationMigrationException {
         Objects.requireNonNull(configuration, "configuration");

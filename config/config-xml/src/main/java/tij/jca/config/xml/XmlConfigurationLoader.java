@@ -12,7 +12,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Loads XML configuration documents into the typed configuration model.
+ *
+ * <p>Input is validated against the bundled configuration schema before it is
+ * converted. The input stream is not closed by this loader.</p>
+ *
+ * @author TiJ
+ * @since 0.1.0
+ */
 public final class XmlConfigurationLoader implements IConfigurationLoader {
+    /**
+     * Loads a configuration from the given XML input stream.
+     *
+     * @param input stream containing the XML configuration
+     * @return the loaded configuration
+     * @throws IOException if the input stream cannot be read
+     * @throws ConfigurationException if the XML is invalid or cannot be converted
+     * @throws NullPointerException if {@code input} is null
+     */
     @Override
     public Configuration load(InputStream input) throws IOException, ConfigurationException {
         Objects.requireNonNull(input, "input");
@@ -51,6 +69,13 @@ public final class XmlConfigurationLoader implements IConfigurationLoader {
         }
     }
 
+    /**
+     * Parses the application section.
+     *
+     * @param root configuration root element
+     * @return parsed application settings
+     * @throws ConfigurationException if the section is invalid
+     */
     private static Configuration.Application parseApplication(Element root)
             throws ConfigurationException {
         Element element = XmlConfigurationElements.requiredChild(root, XmlConstants.TAG_APPLICATION);
@@ -61,6 +86,13 @@ public final class XmlConfigurationLoader implements IConfigurationLoader {
         );
     }
 
+    /**
+     * Parses the logging section.
+     *
+     * @param root configuration root element
+     * @return parsed logging settings
+     * @throws ConfigurationException if the section is invalid
+     */
     private static Configuration.Logging parseLogging(Element root)
             throws ConfigurationException {
         Element element = XmlConfigurationElements.requiredChild(root, XmlConstants.TAG_LOGGING);
@@ -80,6 +112,13 @@ public final class XmlConfigurationLoader implements IConfigurationLoader {
         );
     }
 
+    /**
+     * Parses all database elements in the configuration.
+     *
+     * @param root configuration root element
+     * @return parsed database settings
+     * @throws ConfigurationException if a database element is invalid
+     */
     private static List<Configuration.Database> parseDatabases(Element root)
             throws ConfigurationException {
         Element element = XmlConfigurationElements.requiredChild(root, XmlConstants.TAG_DATABASES);
@@ -90,6 +129,13 @@ public final class XmlConfigurationLoader implements IConfigurationLoader {
         return databases;
     }
 
+    /**
+     * Parses the storage bindings section.
+     *
+     * @param root configuration root element
+     * @return parsed storage settings
+     * @throws ConfigurationException if the section or a binding is invalid
+     */
     private static Configuration.Storage parseStorage(Element root)
             throws ConfigurationException {
         Element storage = XmlConfigurationElements.requiredChild(root, XmlConstants.TAG_STORAGE);
@@ -120,6 +166,13 @@ public final class XmlConfigurationLoader implements IConfigurationLoader {
         return new Configuration.Storage(bindings);
     }
 
+    /**
+     * Parses the network and TLS sections.
+     *
+     * @param root configuration root element
+     * @return parsed network settings
+     * @throws ConfigurationException if either section is invalid
+     */
     private static Configuration.Network parseNetwork(Element root)
             throws ConfigurationException {
         Element network = XmlConfigurationElements.requiredChild(root, XmlConstants.TAG_NETWORK);

@@ -6,10 +6,26 @@ import tij.jca.config.api.exceptions.ConfigurationException;
 
 import java.util.Optional;
 
+/**
+ * Converts a database XML element into a typed database configuration.
+ *
+ * @author TiJ
+ * @since 0.1.0
+ */
 final class XmlDatabaseParser {
+    /**
+     * Prevents instantiation of this utility class.
+     */
     private XmlDatabaseParser() {
     }
 
+    /**
+     * Parses a database element.
+     *
+     * @param element database element
+     * @return parsed database configuration
+     * @throws ConfigurationException if the element contains invalid settings
+     */
     static Configuration.Database parse(Element element) throws ConfigurationException {
         Element implementation = XmlConfigurationElements.requiredChild(
                 element,
@@ -69,6 +85,13 @@ final class XmlDatabaseParser {
         );
     }
 
+    /**
+     * Parses connection pool settings.
+     *
+     * @param element pool element
+     * @return parsed pool settings
+     * @throws ConfigurationException if a pool value is invalid
+     */
     private static Configuration.Pool parsePool(Element element) throws ConfigurationException {
         return new Configuration.Pool(
                 XmlConfigurationElements.positiveInt(
@@ -82,6 +105,13 @@ final class XmlDatabaseParser {
         );
     }
 
+    /**
+     * Parses a password as either a literal secret or an environment-variable reference.
+     *
+     * @param element password element
+     * @return parsed secret
+     * @throws ConfigurationException if the element specifies both forms or neither
+     */
     private static Configuration.Secret parseSecret(Element element)
             throws ConfigurationException {
         Optional<String> environmentVariable = XmlConfigurationElements.optionalAttribute(
