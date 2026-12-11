@@ -8,6 +8,8 @@ import tij.jca.config.api.exceptions.ConfigurationException;
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;
 import tij.jca.config.api.migration.ConfigurationMigrationRegistry;
 import tij.jca.config.api.migration.ConfigurationMigrator;
+import tij.jca.config.xml.migration.XmlConfigurationVersionReader;
+import tij.jca.config.xml.migration.XmlMigrationDiscovery;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

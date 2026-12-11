@@ -1,8 +1,10 @@
-package tij.jca.config.xml;
+package tij.jca.config.xml.migration;
 
 import org.w3c.dom.Element;
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;
 import tij.jca.config.api.migration.ConfigurationVersionReader;
+import tij.jca.config.xml.XmlConstants;
+import tij.jca.config.xml.XmlDocuments;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;

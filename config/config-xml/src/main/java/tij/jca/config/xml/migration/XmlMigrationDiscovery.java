@@ -1,4 +1,4 @@
-package tij.jca.config.xml;
+package tij.jca.config.xml.migration;
 
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;
 import tij.jca.config.api.migration.ConfigurationMigrationRegistry;

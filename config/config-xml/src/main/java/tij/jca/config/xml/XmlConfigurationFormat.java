@@ -5,6 +5,8 @@ import tij.jca.config.api.IConfigurationLoader;
 import tij.jca.config.api.exceptions.ConfigurationMigrationException;
 import tij.jca.config.api.migration.ConfigurationMigrationRegistry;
 import tij.jca.config.api.migration.ConfigurationVersionReader;
+import tij.jca.config.xml.migration.XmlConfigurationVersionReader;
+import tij.jca.config.xml.migration.XmlMigrationDiscovery;
 
 public final class XmlConfigurationFormat implements IConfigurationFormat {
     public static final String NAME = XmlConstants.FORMAT_NAME;
