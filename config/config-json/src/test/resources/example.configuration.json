@@ -1,0 +1,126 @@
+{
+  "metadata": {
+    "id": "jca-server",
+    "version": 1,
+    "environment": "production"
+  },
+  "application": {
+    "name": "JCA Server",
+    "nodeId": "server-01",
+    "dataDirectory": "/var/lib/jca"
+  },
+  "logging": {
+    "enabled": true,
+    "level": "INFO",
+    "options": {
+      "log.include.stacktrace": "true"
+    },
+    "outputType": "console"
+  },
+  "databases": [
+    {
+      "id": "users",
+      "provider": "h2",
+      "implementation": {
+        "class": "tij.jca.infrastructure.storage.h2.H2StorageEngine"
+      },
+      "connection": {
+        "url": "jdbc:h2:file:/var/lib/jca/users",
+        "username": "sa",
+        "password": {
+          "env": "JCA_USERS_DB_PASSWORD"
+        },
+        "pool": {
+          "size": 10,
+          "connectionTimeout": 30000
+        }
+      },
+      "migration": {
+        "enabled": true,
+        "location": "classpath:/db/migrations/users"
+      },
+      "options": {
+        "db.transactions": "true"
+      }
+    },
+    {
+      "id": "messages",
+      "provider": "h2",
+      "implementation": {
+        "class": "tij.jca.infrastructure.storage.h2.H2StorageEngine"
+      },
+      "connection": {
+        "url": "jdbc:h2:file:/var/lib/jca/messages",
+        "username": "sa",
+        "password": {
+          "env": "JCA_MESSAGES_DB_PASSWORD"
+        },
+        "pool": {
+          "size": 10,
+          "connectionTimeout": 30000
+        }
+      },
+      "migration": {
+        "enabled": true,
+        "location": "classpath:/db/migrations/messages"
+      },
+      "options": {
+        "db.transactions": "true"
+      }
+    },
+    {
+      "id": "attachments",
+      "provider": "filesystem",
+      "implementation": {
+        "class": "com.example.FileStorageProvider"
+      },
+      "options": {
+        "storage.path": "/var/lib/jca/attachments",
+        "storage.max.file.size": "52428800"
+      }
+    }
+  ],
+  "storage": {
+    "bindings": [
+      {
+        "name": "users",
+        "required": true,
+        "databaseId": "users"
+      },
+      {
+        "name": "roles",
+        "required": true,
+        "databaseId": "users"
+      },
+      {
+        "name": "messages",
+        "required": true,
+        "databaseId": "messages"
+      },
+      {
+        "name": "channels",
+        "required": true,
+        "databaseId": "messages"
+      },
+      {
+        "name": "servers",
+        "required": true,
+        "databaseId": "messages"
+      },
+      {
+        "name": "attachments",
+        "required": false,
+        "databaseId": "attachments"
+      }
+    ]
+  },
+  "network": {
+    "bindAddress": "0.0.0.0",
+    "port": 8443,
+    "tls": {
+      "enabled": true,
+      "certificate": "/etc/jca/server.crt",
+      "privateKey": "/etc/jca/server.key"
+    }
+  }
+}
