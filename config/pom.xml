@@ -16,6 +16,7 @@
     <modules>
         <module>config-api</module>
         <module>config-xml</module>
+        <module>config-json</module>
     </modules>
 
     <properties>

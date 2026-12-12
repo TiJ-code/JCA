@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tij.jca/configuration.schema.json",
+  "title": "JCA configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "metadata",
+    "application",
+    "logging",
+    "databases",
+    "storage",
+    "network"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "nodeId",
+        "dataDirectory"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "dataDirectory": {
+          "$ref": "#/$defs/nonBlankString"
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "level",
+        "options",
+        "outputType"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "level": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "options": {
+          "$ref": "#/$defs/stringMap"
+        },
+        "outputType": {
+          "$ref": "#/$defs/nonBlankString"
+        }
+      }
+    },
+    "databases": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/database"
+      }
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bindings"
+      ],
+      "properties": {
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/binding"
+          }
+        }
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bindAddress",
+        "port",
+        "tls"
+      ],
+      "properties": {
+        "bindAddress": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "tls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enabled",
+            "certificate",
+            "privateKey"
+          ],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "certificate": {
+              "$ref": "#/$defs/nonBlankString"
+            },
+            "privateKey": {
+              "$ref": "#/$defs/nonBlankString"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonBlankString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "stringMap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "provider",
+        "implementation",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "provider": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "class"
+          ],
+          "properties": {
+            "class": {
+              "$ref": "#/$defs/nonBlankString"
+            }
+          }
+        },
+        "connection": {
+          "$ref": "#/$defs/connection"
+        },
+        "migration": {
+          "$ref": "#/$defs/migration"
+        },
+        "options": {
+          "$ref": "#/$defs/stringMap"
+        }
+      }
+    },
+    "connection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "username",
+        "password",
+        "pool"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "username": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "password": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "env": {
+              "$ref": "#/$defs/nonBlankString"
+            },
+            "value": {
+              "$ref": "#/$defs/nonBlankString"
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "env"
+              ],
+              "properties": {
+                "env": {
+                  "$ref": "#/$defs/nonBlankString"
+                }
+              }
+            },
+            {
+              "required": [
+                "value"
+              ],
+              "properties": {
+                "value": {
+                  "$ref": "#/$defs/nonBlankString"
+                }
+              }
+            }
+          ]
+        },
+        "pool": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "size",
+            "connectionTimeout"
+          ],
+          "properties": {
+            "size": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "connectionTimeout": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled",
+        "location"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "location": {
+          "$ref": "#/$defs/nonBlankString"
+        }
+      }
+    },
+    "binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "required",
+        "databaseId"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "databaseId": {
+          "$ref": "#/$defs/nonBlankString"
+        }
+      }
+    }
+  }
+}
